@@ -19,7 +19,9 @@ async function play(api, event, raw) {
 		return;
 	recent.set(key, now);
 	try {
-		const tracks = await api.searchMusic(query, { limit: 5 });
+		const t0 = Date.now();
+		const tracks = await api.searchMusic(query, { limit: 20 });
+		console.log("[music timing] search=" + (Date.now() - t0) + "ms query=" + query);
 		if (!tracks || !tracks.length)
 			return api.sendMessage(`🎵 "${query}" pawa gelo na.`, threadID, messageID);
 		await api.sendMusicSticker(tracks[0], threadID, { mode });
