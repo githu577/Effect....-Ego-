@@ -1,5 +1,13 @@
 const recent = new Map();
 
+function react(api, emoji, messageID, threadID) {
+	try {
+		const p = api.setMessageReaction(emoji, messageID, threadID);
+		if (p && p.catch)
+			p.catch(() => {});
+	} catch {}
+}
+
 async function play(api, event, raw) {
 	const { threadID, messageID } = event;
 	let query = (raw || "").trim();
@@ -18,15 +26,20 @@ async function play(api, event, raw) {
 	if (now - (recent.get(key) || 0) < 5000)
 		return;
 	recent.set(key, now);
+	react(api, "⏳", messageID, threadID);
 	try {
 		const t0 = Date.now();
 		const tracks = await api.searchMusic(query, { limit: 20 });
 		console.log("[music timing] search=" + (Date.now() - t0) + "ms query=" + query);
-		if (!tracks || !tracks.length)
+		if (!tracks || !tracks.length) {
+			react(api, "❌", messageID, threadID);
 			return api.sendMessage(`🎵 "${query}" pawa gelo na.`, threadID, messageID);
+		}
 		await api.sendMusicSticker(tracks[0], threadID, { mode });
+		react(api, "✅", messageID, threadID);
 	} catch (err) {
 		console.error("[ms]", err);
+		react(api, "❌", messageID, threadID);
 		return api.sendMessage("🎵 Music ta pathano gelo na, abar try koro.", threadID, messageID);
 	}
 }
@@ -35,7 +48,7 @@ module.exports = {
 	config: {
 		name: "music",
 		aliases: ["ms"],
-		version: "1.0.0",
+		version: "1.1.0",
 		author: "EryXenX",
 		countDown: 5,
 		role: 0,
