@@ -1,7 +1,7 @@
 # index.js
-Goat.newVersionDetected=You are using version %1, the latest version is %2. Please update to use the bot better by typing into the console/cmd command: %3
-Goat.autoRestart1=Bot will auto restart in %1
-Goat.autoRestart2=Bot will auto restart by cron job: %1
+Goat.newVersionDetected=╭────────────‣\n├‣ ᴜᴘᴅᴀᴛᴇ : %1 ➔ %2 ⬆️\n├‣ ᴄᴍᴅ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+Goat.autoRestart1=╭────────────‣\n├‣ ʀᴇsᴛᴀʀᴛ : %1 ♻️\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+Goat.autoRestart2=╭────────────‣\n├‣ ᴄʀᴏɴ ʀᴇsᴛᴀʀᴛ : %1 ♻️\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
 Goat.googleApiTokenExpired=Google API refresh token has expired or been revoked, please get a new token at https://developers.google.com/oauthplayground/
 
 # bot/login/login.js
@@ -46,8 +46,8 @@ login.notLoggedIn=An error occurred, please check your Facebook account again
 login.callBackError=An error occurred when callback listenMqtt
 login.userBanned=You've been banned from using a bot!!
 login.checkGbanError=An error occurred while checking GBAN, try update source to latest version (open cmd and type: node update)
-login.gbanMessage=You have been banned from the Goat-Bot project on %1 for the reason: %2\n» Time: %3
-login.gbanMessageToDate=You have been banned from the Goat-Bot project on %1 for the reason: %2\n» Time: %3\n» To date: %4
+login.gbanMessage=╭────────────‣\n├‣ ɢʙᴀɴ : %1 ⛔\n├‣ ʀᴇᴀsᴏɴ : %2\n├‣ ᴛɪᴍᴇ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+login.gbanMessageToDate=╭────────────‣\n├‣ ɢʙᴀɴ : %1 ⛔\n├‣ ʀᴇᴀsᴏɴ : %2\n├‣ ᴛɪᴍᴇ : %3\n├‣ ᴜɴᴛɪʟ : %4\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
 login.gbanAdminMessage=User %1 has been banned from the Goat-Bot project on %2 for the reason: %3
 login.openServerUptimeSuccess=🚀 Opened uptime server: %1
 login.openServerUptimeError=An error has occurred, cannot open server uptime
@@ -89,29 +89,29 @@ handlerCheckData.cantCreateThread=Groups with id '%1' cannot be written to the d
 handlerCheckData.cantCreateUser=Users with id '%1' cannot be written to the database!
 
 # bot/handler/handlerEvents.js
-handlerEvents.userBanned=⦸ Banned User\n━━━━━━━━━━━━━━━━━\n› Reason : %1\n› Time   : %2\n› User   : %3
-handlerEvents.threadBanned=⦸ Banned Group\n━━━━━━━━━━━━━━━━━\n› Reason : %1\n› Time   : %2\n› Thread : %3
-handlerEvents.onlyAdminBox=⛉ Admin Only\n━━━━━━━━━━━━━━━━━\n› Only group admins can use this bot.
-handlerEvents.onlyAdminBot=ⴵ Restricted\n━━━━━━━━━━━━━━━━━\n› Only bot admins can use this.
-handlerEvents.prefixOnly=╭────────────‣\n├‣ ʙᴏᴛ ɪs ɴᴏᴡ ᴀᴄᴛɪᴠᴇ 🟢\n├‣ sʏsᴛᴇᴍ : %1\n├‣ ɢʀᴏᴜᴘ : %1\n├‣ ᴛʏᴘᴇ %1ʜᴇʟᴘ ғᴏʀ ᴄᴏᴍᴍᴀɴᴅs\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊`;
-handlerEvents.commandNotFoundSuggestion=𝗫 Command Not Found\n━━━━━━━━━━━━━━━━━\n✦ Did you mean?\n%1
-handlerEvents.commandSyntaxError=𝗫 Incorrect Syntax\n━━━━━━━━━━━━━━━━━\n› Use %1help %2 to see correct usage.
-handlerEvents.onlyAdmin=⛉ Admin Only\n━━━━━━━━━━━━━━━━━\n› Only group admins can use "%1".
-handlerEvents.onlyAdminToUseOnReply=⛉ Admin Only\n━━━━━━━━━━━━━━━━━\n› Only admins can reply to "%1".
-handlerEvents.onlyAdminToUseOnReaction=⛉ Admin Only\n━━━━━━━━━━━━━━━━━\n› Only admins can react on "%1".
-handlerEvents.onlyAdminBot2=ⴵ Restricted\n━━━━━━━━━━━━━━━━━\n› "%1" is for bot admins only.
-handlerEvents.onlyAdminBot2ToUseOnReply=ⴵ Restricted\n━━━━━━━━━━━━━━━━━\n› Reply on "%1" is for bot admins only.
-handlerEvents.onlyAdminBot2ToUseOnReaction=ⴵ Restricted\n━━━━━━━━━━━━━━━━━\n› Reaction on "%1" is for bot admins only.
-handlerEvents.waitingForCommand=ⴵ Cooldown\n━━━━━━━━━━━━━━━━━\n› Please wait %1s before using this again.
-handlerEvents.errorOccurred=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› Cmd : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.errorOccurred2=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› onChat : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.errorOccurred3=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› onReply : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.errorOccurred4=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› onReaction : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.errorOccurred5=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› onEvent : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.errorOccurred6=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› onEvent : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.errorOccurred7=𝗫 Error [ %1 ]\n━━━━━━━━━━━━━━━━━\n› onAnyEvent : "%2"\n━━━━━━━━━━━━━━━━━\n%3
-handlerEvents.cannotFindCommandName=𝗫 Failed to Execute\n━━━━━━━━━━━━━━━━━\n› Can't find command name for this reply.
-handlerEvents.cannotFindCommand=𝗫 Failed to Execute\n━━━━━━━━━━━━━━━━━\n› Can't find command "%1" for this reply.
+handlerEvents.userBanned=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʙᴀɴɴᴇᴅ ᴜsᴇʀ ⛔\n├‣ ʀᴇᴀsᴏɴ : %1\n├‣ ᴛɪᴍᴇ : %2\n├‣ ᴜsᴇʀ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.threadBanned=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʙᴀɴɴᴇᴅ ɢʀᴏᴜᴘ ⛔\n├‣ ʀᴇᴀsᴏɴ : %1\n├‣ ᴛɪᴍᴇ : %2\n├‣ ᴛʜʀᴇᴀᴅ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminBox=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ᴀᴅᴍɪɴ ᴏɴʟʏ 🛡️\n├‣ ɴᴏᴛᴇ : ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴏɴʟʏ\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminBot=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʀᴇsᴛʀɪᴄᴛᴇᴅ 🔒\n├‣ ɴᴏᴛᴇ : ʙᴏᴛ ᴀᴅᴍɪɴs ᴏɴʟʏ\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.prefixOnly=╭────────────‣\n├‣ ʙᴏᴛ ɪs ɴᴏᴡ ᴀᴄᴛɪᴠᴇ 🟢\n├‣ sʏsᴛᴇᴍ : %1\n├‣ ɢʀᴏᴜᴘ : %1\n├‣ ᴛʏᴘᴇ %1ʜᴇʟᴘ ғᴏʀ ᴄᴏᴍᴍᴀɴᴅs\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.commandNotFoundSuggestion=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ɴᴏᴛ ғᴏᴜɴᴅ ❓\n├‣ ᴍᴀʏʙᴇ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.commandSyntaxError=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʙᴀᴅ sʏɴᴛᴀx ⚠️\n├‣ ᴜsᴇ : %1ʜᴇʟᴘ %2\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdmin=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ᴀᴅᴍɪɴ ᴏɴʟʏ 🛡️\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminToUseOnReply=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʀᴇᴘʟʏ ᴀᴅᴍɪɴ 🛡️\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminToUseOnReaction=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʀᴇᴀᴄᴛ ᴀᴅᴍɪɴ 🛡️\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminBot2=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʙᴏᴛ ᴀᴅᴍɪɴ 🔒\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminBot2ToUseOnReply=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʀᴇᴘʟʏ ʙᴏᴛ ᴀᴅᴍɪɴ 🔒\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.onlyAdminBot2ToUseOnReaction=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʀᴇᴀᴄᴛ ʙᴏᴛ ᴀᴅᴍɪɴ 🔒\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.waitingForCommand=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ᴄᴏᴏʟᴅᴏᴡɴ ⏳\n├‣ ᴡᴀɪᴛ : %1s\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴄᴍᴅ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred2=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴏɴᴄʜᴀᴛ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred3=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴏɴʀᴇᴘʟʏ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred4=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴏɴʀᴇᴀᴄᴛɪᴏɴ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred5=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴏɴᴇᴠᴇɴᴛ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred6=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴏɴᴇᴠᴇɴᴛ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.errorOccurred7=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ⚠️\n├‣ ᴏɴᴀɴʏᴇᴠᴇɴᴛ : %2\n├‣ ᴅᴇᴛᴀɪʟ : %3\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.cannotFindCommandName=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ғᴀɪʟᴇᴅ ❌\n├‣ ɴᴏᴛᴇ : ʀᴇᴘʟʏ ᴄᴍᴅ ɴᴏᴛ ғᴏᴜɴᴅ\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
+handlerEvents.cannotFindCommand=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ғᴀɪʟᴇᴅ ❌\n├‣ ᴄᴍᴅ : %1\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
 
 # bot/autoUptime.js
 autoUptime.autoUptimeTurnedOn=AutoUptime mode turned on
@@ -138,13 +138,13 @@ updater.restartToApply=. Restart the bot to apply the new version
 updater.skipFile=There is a new version of the %1 file, but you have skipped this file during the update process with the comment %2 in this file
 
 # dashboard/routes/verifyfbid.js
-verifyfbid.sendCode=Your verification code is:\n%1\nThe verification code is valid for %2 minutes
+verifyfbid.sendCode=╭────────────‣\n├‣ ᴄᴏᴅᴇ : %1 🔐\n├‣ ᴠᴀʟɪᴅ : %2 ᴍɪɴ\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
 
 # utils.js
-utils.errorOccurred=❌ An error occurred:\n\n%1
+utils.errorOccurred=╭────────────‣\n├‣ ᴇʀʀᴏʀ : %1 ❌\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
 
 # for command
-command.restartedBot=Bot has been restarted
+command.restartedBot=╭────────────‣\n├‣ sᴛᴀᴛᴜs : ʀᴇsᴛᴀʀᴛᴇᴅ ♻️\n├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ\n╰────────────◊
 
 # dashboard/app.js
 app.googleApiRefreshTokenExpired=Google API refresh token has expired or been revoked, please get a new token at https://developers.google.com/oauthplayground/
