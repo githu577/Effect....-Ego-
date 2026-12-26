@@ -87,11 +87,7 @@ exports.onChat = async function ({ event, api }) {
     loadingID = null;
 
     const finalText =
-      "👑━━━━━━━━━━━━👑\n" +
-      " 𝙀𝙂𝙊 𝙁𝙊𝙍𝙆\n" +
-      "⚡ BOSS EDITION ⚡\n" +
-      "👑━━━━━━━━━━━━👑\n\n" +
-      "Aɢᴇ ᴀᴍᴀʀ ʙᴏss ᴇɢᴏ ᴋᴇ ᴇᴋᴛᴀ ʙᴏᴡ ᴅᴇ ᴛᴀʀᴘᴏʀ 🫶🩵";
+    "ᴛᴏʀ ɴᴀɴɪʀ ᴋʜᴀʟɪ ɢᴏʀ..🙂🫶";
 
     const effect = effects[Math.floor(Math.random() * effects.length)];
 
