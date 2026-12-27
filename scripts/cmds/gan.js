@@ -1,97 +1,132 @@
-const fs = require("fs");
 const axios = require("axios");
+const fs = require("fs-extra");
 const path = require("path");
 
-let lastPlayed = -1;
+const API_CONFIG_URL = "https://raw.githubusercontent.com/xalmandevv/xalmanx210/refs/heads/main/apis.json";
+
+const apiKey = () => `${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-hub`;
+const FALLBACK = () => `https://${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-apis.vercel.app`;
+
+let apiBaseUrl = null;
+let apiConfigRequest = null;
+
+async function getApiBaseUrl() {
+  if (apiBaseUrl) return apiBaseUrl;
+
+  if (!apiConfigRequest) {
+    apiConfigRequest = axios
+      .get(API_CONFIG_URL, { timeout: 15000 })
+      .then(({ data }) => {
+        const key = apiKey();
+        const baseUrl = data?.[key];
+
+        if (typeof baseUrl !== "string" || !baseUrl.trim()) {
+          throw new Error(`Missing API key in apis.json: ${key}`);
+        }
+
+        apiBaseUrl = baseUrl.replace(/\/+$/, "");
+        return apiBaseUrl;
+      })
+      .catch((error) => {
+        const fallback = FALLBACK();
+        if (fallback && fallback.trim()) {
+          apiBaseUrl = fallback.replace(/\/+$/, "");
+          return apiBaseUrl;
+        }
+        throw error;
+      })
+      .finally(() => {
+        apiConfigRequest = null;
+      });
+  }
+
+  return apiConfigRequest;
+}
 
 module.exports = {
   config: {
-    name: "gan",
-    version: "1.0.2",
+    name: "singvibe",
+    aliases: ["sing-vibe", "gan"],
+    version: "1.0",
+    author: "xalman",
+    countDown: 5,
     role: 0,
-    author: "MOHAMMAD AKASH",
-    shortDescription: "Play random song with command 🎶",
-    longDescription: "Sends a random mp3 song from preset Catbox links.",
+    shortDescription: "Random Singing Vibe Audio",
+    longDescription: "Fetch a random singing vibe audio clip from the API",
     category: "media",
-    guide: "{p}gan"
+    guide: { en: "{pn}" }
   },
 
-  onStart: async function({ api, event }) {
+  onStart: async function ({ api, event }) {
     const { threadID, messageID } = event;
-
-    const songLinks = [
-      "https://files.catbox.moe/etsdn9.mp3",
-      "https://files.catbox.moe/ayepdz.mp3",
-      "https://files.catbox.moe/oaecnx.mp3",
-      "https://files.catbox.moe/xtpf61.mp3",
-      "https://files.catbox.moe/12grz0.mp3",
-      "https://files.catbox.moe/aaqddo.mp3",
-      "https://files.catbox.moe/k3acvx.mp3",
-      "https://files.catbox.moe/nry1qv.mp3",
-      "https://files.catbox.moe/23e8u1.mp3",
-      "https://files.catbox.moe/y8dzik.mp3",
-      "https://files.catbox.moe/z9d2e6.mp3",
-      "https://files.catbox.moe/23e8u1.mp3",
-      "https://files.catbox.moe/0xscc8.mp3",
-      "https://files.catbox.moe/q4m2ad.mp3",
-      "https://files.catbox.moe/y8bg4r.mp3",
-      "https://files.catbox.moe/q61co1.mp3",
-      "https://files.catbox.moe/euq7fo.mp3",
-      "https://files.catbox.moe/x5f56o.mp3",
-      "https://files.catbox.moe/avlqok.mp3",
-      "https://files.catbox.moe/v0twt3.mp3",
-      "https://files.catbox.moe/qmpvpt.mp3"
-    ];
-
-    if (songLinks.length === 0) {
-      return api.sendMessage("❌ Nᴏ sᴏɴɢs ᴄᴏᴜʟᴅ ʙᴇ ғᴏᴜɴᴅ!", threadID, messageID);
-    }
-
-    // ⏳ React for loading
-    api.setMessageReaction("🎵", messageID, () => {}, true);
-
-    // 🎲 Random song index (avoid repeat)
-    let index;
-    do {
-      index = Math.floor(Math.random() * songLinks.length);
-    } while (index === lastPlayed && songLinks.length > 1);
-    lastPlayed = index;
-
-    const url = songLinks[index];
-    const filePath = path.join(__dirname, `/cache/song_${index}.mp3`);
+    let outPath = null;
 
     try {
-      const response = await axios({
-        url,
-        method: "GET",
-        responseType: "stream"
-      });
+      api.setMessageReaction("🎵", messageID, () => {}, true);
 
-      const writer = fs.createWriteStream(filePath);
-      response.data.pipe(writer);
+      const base = await getApiBaseUrl();
+      let audioData = null;
+      let success = false;
+      let attempts = 0;
+      const maxAttempts = 5;
 
-      writer.on("finish", async () => {
-        api.sendMessage(
-          {
-            body: "🎶 Hᴇʀᴇ's ʏᴏᴜʀ sᴏɴɢ 🎧",
-            attachment: fs.createReadStream(filePath)
-          },
-          threadID,
-          async () => {
-            fs.unlinkSync(filePath);
-          },
-          messageID
-        );
-      });
+      while (!success && attempts < maxAttempts) {
+        attempts++;
+        try {
+          const apiUrl = `${base}/api/category?name=voice_sing_vibe`;
+          const res = await axios.get(apiUrl, {
+            timeout: 20000,
+            headers: { "User-Agent": "Mozilla/5.0" }
+          });
 
-      writer.on("error", (err) => {
-        console.error("Error writing file:", err);
-        api.sendMessage("❌ Fᴀɪʟᴇᴅ ᴛᴏ sᴇɴᴅ sᴏɴɢ!", threadID, messageID);
-      });
+          if (!res.data || !res.data.status || !res.data.data) {
+            throw new Error("Invalid API response");
+          }
+
+          const audioUrl = res.data.data;
+
+          const audioRes = await axios.get(audioUrl, {
+            responseType: "arraybuffer",
+            timeout: 30000,
+            headers: { "User-Agent": "Mozilla/5.0" }
+          });
+
+          if (audioRes.data.byteLength > 0) {
+            audioData = audioRes.data;
+            success = true;
+          } else {
+            throw new Error("Empty audio file");
+          }
+        } catch (e) {
+          console.log(`Attempt ${attempts} failed: ${e.message}`);
+          if (attempts >= maxAttempts) {
+            throw new Error("Failed to fetch audio after multiple attempts.");
+          }
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      }
+
+      const cacheDir = path.join(__dirname, "cache");
+      await fs.ensureDir(cacheDir);
+      outPath = path.join(cacheDir, `singvibe_${Date.now()}.mp3`);
+      await fs.writeFile(outPath, Buffer.from(audioData));
+
+      api.setMessageReaction("💋", messageID, () => {}, true);
+
+      const msg = `🎶 𝓗𝓮𝓻𝓮 𝓲𝓼 𝔂𝓸𝓾𝓻 𝓬𝓾𝓽𝓮 𝓼𝓸𝓷𝓰 💋`;
+
+      return api.sendMessage({
+        body: msg,
+        attachment: fs.createReadStream(outPath)
+      }, threadID, async () => {
+        if (outPath && fs.existsSync(outPath)) await fs.unlink(outPath);
+      }, messageID);
 
     } catch (err) {
-      console.error("Download error:", err);
-      api.sendMessage("⚠️ Fᴀɪʟᴇᴅ ᴛᴏ ᴅᴏᴡɴʟᴏᴀᴅ sᴏɴɢ!", threadID, messageID);
+      console.error(err);
+      if (outPath && fs.existsSync(outPath)) await fs.unlink(outPath);
+      api.setMessageReaction("❌", messageID, () => {}, true);
+      return api.sendMessage("❌ Failed to fetch audio. Please try again later.", threadID, messageID);
     }
   }
 };
