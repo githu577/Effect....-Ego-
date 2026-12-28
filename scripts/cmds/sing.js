@@ -1,104 +1,131 @@
-cmd install sing.js const axios = require("axios");
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+
 const API_CONFIG_URL = "https://raw.githubusercontent.com/xalmandevv/xalmanx210/refs/heads/main/apis.json";
+
 const apiKey = () => `${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-hub`;
 const FALLBACK = () => `https://${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-apis.vercel.app`;
+
 let apiBaseUrl = null;
 let apiConfigRequest = null;
 
 async function getApiBaseUrl() {
   if (apiBaseUrl) return apiBaseUrl;
+
   if (!apiConfigRequest) {
-    apiConfigRequest = axios.get(API_CONFIG_URL, { timeout: 15000 }).then(({ data }) => {
-      const key = apiKey();
-      const baseUrl = data?.[key];
-      if (typeof baseUrl !== "string" || !baseUrl.trim()) throw new Error(`Missing API key: ${key}`);
-      apiBaseUrl = baseUrl.replace(/\/+$/, "");
-      return apiBaseUrl;
-    }).catch(() => {
-      const fallback = FALLBACK();
-      apiBaseUrl = fallback.replace(/\/+$/, "");
-      return apiBaseUrl;
-    }).finally(() => { apiConfigRequest = null; });
+    apiConfigRequest = axios
+      .get(API_CONFIG_URL, { timeout: 15000 })
+      .then(({ data }) => {
+        const key = apiKey();
+        const baseUrl = data?.[key];
+
+        if (typeof baseUrl !== "string" || !baseUrl.trim()) {
+          throw new Error(`Missing API key in apis.json: ${key}`);
+        }
+
+        apiBaseUrl = baseUrl.replace(/\/+$/, "");
+        return apiBaseUrl;
+      })
+      .catch((error) => {
+        const fallback = FALLBACK();
+        if (fallback && fallback.trim()) {
+          apiBaseUrl = fallback.replace(/\/+$/, "");
+          return apiBaseUrl;
+        }
+        throw error;
+      })
+      .finally(() => {
+        apiConfigRequest = null;
+      });
   }
+
   return apiConfigRequest;
 }
 
-const fs = require("fs");
-const path = require("path");
-const { createReadStream } = require("fs");
-
 module.exports = {
   config: {
-    name: "sing",
-    version: "5.0",
+    name: "song",
+    aliases: ["soundclocud", "sc"],
+    version: "6.0",
     author: "xalman",
     countDown: 5,
     role: 0,
-    shortDescription: "Search and auto download single MP3",
-    longDescription: "Search songs and auto download first result",
+    shortDescription: { en: "Search and play a song" },
+    longDescription: { en: "Fetches a matching song and sends the audio" },
     category: "MEDIA",
-    guide: "{p}sing <song name or YouTube link>"
+    guide: { en: "{pn} <song name>" }
   },
 
   onStart: async function ({ api, event, args }) {
-    const { threadID, messageID, messageReply } = event;
-    const BASE_URL = `${await getApiBaseUrl()}/api`;
-    let query = args.join(" ");
+    const { threadID, messageID, senderID } = event;
+    const query = args.join(" ").trim();
 
-    if (messageReply?.body) {
-      const match = messageReply.body.match(/(https?:\/\/[^\s]+)/);
-      if (match?.[0]?.includes("youtu")) {
-        return downloadAudio(api, threadID, messageID, match[0], BASE_URL);
-      }
-    }
-    if (query && query.includes("youtu")) {
-      return downloadAudio(api, threadID, messageID, query, BASE_URL);
-    }
     if (!query) {
-      return api.sendMessage("❌ Please provide a song name or YouTube link.", threadID, messageID);
+      return api.sendMessage(
+        "❌ Please enter a song name.\nExample: /song Happy Nation",
+        threadID,
+        messageID
+      );
     }
+
+    const cacheDir = path.join(__dirname, "cache");
+    if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
+    
+    const filePath = path.join(cacheDir, `song_${senderID}_${Date.now()}.mp3`);
 
     try {
-      const { data } = await axios.get(`${BASE_URL}/ytsearch?q=${encodeURIComponent(query)}`);
-      const results = data.results;
-      if (!results || results.length === 0) {
-        return api.sendMessage("❌ No songs found.", threadID, messageID);
+      api.setMessageReaction("🎵", messageID, () => {}, true);
+
+      const base = await getApiBaseUrl();
+      const apiUrl = `${base}/api/scdlv2?query=${encodeURIComponent(query)}`;
+
+      const response = await axios.get(apiUrl, {
+        responseType: "arraybuffer",
+        timeout: 60000,
+        headers: { "User-Agent": "Mozilla/5.0" }
+      });
+
+      const contentType = response.headers["content-type"] || "";
+      
+      if (!contentType.includes("audio") && !contentType.includes("mpeg") && !contentType.includes("octet-stream")) {
+        api.setMessageReaction("❌", messageID, () => {}, true);
+        return api.sendMessage(
+          `🔍 𝗡𝗼 𝗿𝗲𝘀𝘂𝗹𝘁𝘀 𝗳𝗼𝘂𝗻𝗱 𝗳𝗼𝗿 "${query}"\n\n📝 Please try searching with a different keyword or check the spelling.`,
+          threadID,
+          messageID
+        );
       }
-      // single result - auto download first one
-      const first = results[0];
-      return downloadAudio(api, threadID, messageID, first.url, BASE_URL, first.duration);
-    } catch (err) {
-      console.log(err);
-      return api.sendMessage("⚠️ Search failed.", threadID, messageID);
+
+      fs.writeFileSync(filePath, Buffer.from(response.data));
+
+      const msg = `╭───〔 🎧 𝗦𝗢𝗡𝗚 𝗣𝗟𝗔𝗬𝗘𝗥 〕───╮\n│\n│ 🎵 𝗧𝗶𝘁𝗹𝗲 : ${query}\n│ 👤 𝗔𝘂𝘁𝗵𝗼𝗿 : xalman\n│\n╰─────────────────────`;
+
+      const result = await api.sendMessage(
+        {
+          body: msg,
+          attachment: fs.createReadStream(filePath)
+        },
+        threadID,
+        messageID
+      );
+
+      api.setMessageReaction("🎀", messageID, () => {}, true);
+
+      return result;
+
+    } catch (error) {
+      console.error("SONG ERROR:", error);
+      api.setMessageReaction("❌", messageID, () => {}, true);
+      return api.sendMessage(
+        `🔍 𝗡𝗼 𝗿𝗲𝘀𝘂𝗹𝘁𝘀 𝗳𝗼𝘂𝗻𝗱 𝗳𝗼𝗿 "${query}"\n\n📝 The song might not be available or the server is busy. Please try again with a different song.`,
+        threadID,
+        messageID
+      );
+    } finally {
+      setTimeout(() => {
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }, 15000);
     }
   }
 };
-
-async function downloadAudio(api, threadID, messageID, url, baseUrl, duration = "N/A") {
-  let waitMsg;
-  let tempFilePath = null;
-  try {
-    waitMsg = await api.sendMessage("⏳ Processing Eɢᴏ Pʀᴏᴄᴇssɪɴɢ Aᴜᴅɪᴏ ...", threadID);
-    const { data } = await axios.get(`${baseUrl}/ytmp3?url=${encodeURIComponent(url)}`);
-    if (!data.success || !data.url) {
-      try { await api.unsendMessage(waitMsg.messageID, threadID); } catch {}
-      return api.sendMessage("❌ Failed to download audio.", threadID, messageID);
-    }
-    const response = await axios({ url: data.url, method: "GET", responseType: "arraybuffer" });
-    tempFilePath = path.join(__dirname, `temp_${Date.now()}.mp3`);
-    fs.writeFileSync(tempFilePath, response.data);
-    try { await api.unsendMessage(waitMsg.messageID, threadID); } catch {}
-    return api.sendMessage({
-      body: `🎵 ${data.title || "Unknown"}\n👤 ${data.author || "Unknown"}\n⏱️ ${duration}`,
-      attachment: createReadStream(tempFilePath)
-    }, threadID, (err) => {
-      if (tempFilePath && fs.existsSync(tempFilePath)) { try { fs.unlinkSync(tempFilePath); } catch {} }
-      if (err) return api.sendMessage("⚠️ Failed to send audio.", threadID, messageID);
-    }, messageID);
-  } catch (err) {
-    console.log(err);
-    if (tempFilePath && fs.existsSync(tempFilePath)) { try { fs.unlinkSync(tempFilePath); } catch {} }
-    if (waitMsg?.messageID) { try { await api.unsendMessage(waitMsg.messageID, threadID); } catch {} }
-    return api.sendMessage("⚠️ Failed to process audio. The file might be too large.", threadID, messageID);
-  }
-}
