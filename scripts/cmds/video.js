@@ -1,160 +1,344 @@
+
 const axios = require("axios");
-const yts = require("yt-search");
-const fs = require("fs");
+const fs = require("fs-extra");
 const path = require("path");
 
-const CACHE_DIR = path.join(__dirname, "cache");
-const VIDEO_API_BASE = "https://eryxenx.agi.bd/api/video";
+const API_CONFIG_URL = "https://raw.githubusercontent.com/xalmandevv/xalmanx210/refs/heads/main/apis.json";
 
-async function fetchVideoInfo(videoUrl) {
-	const infoRes = await axios.get(VIDEO_API_BASE, {
-		params: { url: videoUrl },
-		timeout: 60000
-	});
+const apiKey = () => `${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-hub`;
+const FALLBACK = () => `https://${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-apis.vercel.app`;
 
-	const data = infoRes.data;
-	if (!data?.success || !data?.downloadUrl) {
-		throw new Error(data?.error || "downloadUrl paoa jayni API response e");
-	}
-	return data;
+let apiBaseUrl = null;
+let apiConfigRequest = null;
+
+async function getApiBaseUrl() {
+  if (apiBaseUrl) return apiBaseUrl;
+
+  if (!apiConfigRequest) {
+    apiConfigRequest = axios
+      .get(API_CONFIG_URL, { timeout: 15000 })
+      .then(({ data }) => {
+        const key = apiKey();
+        const baseUrl = data?.[key];
+
+        if (typeof baseUrl !== "string" || !baseUrl.trim()) {
+          throw new Error(`Missing API key: ${key}`);
+        }
+
+        apiBaseUrl = baseUrl.replace(/\/+$/, "");
+        return apiBaseUrl;
+      })
+      .catch(() => {
+        apiBaseUrl = FALLBACK().replace(/\/+$/, "");
+        return apiBaseUrl;
+      })
+      .finally(() => {
+        apiConfigRequest = null;
+      });
+  }
+
+  return apiConfigRequest;
 }
 
-async function streamDownloadToFile(dlUrl, filePath) {
-	if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+// ╭────────────‣
+// │  EGO VIDEO MESSAGE DESIGN
+// ╰────────────◊
 
-	const response = await axios.get(dlUrl, {
-		responseType: "stream",
-		timeout: 300000,
-		maxContentLength: Infinity,
-		maxBodyLength: Infinity,
-		headers: {
-			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-		}
-	});
+function style(text) {
+  const normal =
+    "abcdefghijklmnopqrstuvwxyz";
 
-	const contentType = response.headers["content-type"] || "";
-	const isValid = contentType.includes("video") || contentType.includes("octet-stream");
+  const small = [
+    "ᴀ","ʙ","ᴄ","ᴅ","ᴇ","ꜰ","ɢ","ʜ","ɪ",
+    "ᴊ","ᴋ","ʟ","ᴍ","ɴ","ᴏ","ᴘ","ǫ","ʀ",
+    "s","ᴛ","ᴜ","ᴠ","ᴡ","x","ʏ","ᴢ"
+  ];
 
-	if (!isValid) {
-		let bodyText = "";
-		try {
-			const chunks = [];
-			for await (const chunk of response.data) {
-				chunks.push(chunk);
-				if (Buffer.concat(chunks).length > 2000) break;
-			}
-			bodyText = Buffer.concat(chunks).toString("utf-8").slice(0, 500);
-		} catch (_) {}
-
-		throw new Error(`Invalid content received from downloadUrl (type: ${contentType})` + (bodyText ? ` — upstream said: "${bodyText.trim()}"` : ""));
-	}
-
-	const writer = fs.createWriteStream(filePath);
-
-	await new Promise((resolve, reject) => {
-		response.data.pipe(writer);
-		let failed = false;
-		const onError = (err) => {
-			if (failed) return;
-			failed = true;
-			writer.close();
-			fs.unlink(filePath, () => {});
-			reject(err);
-		};
-		response.data.on("error", onError);
-		writer.on("error", onError);
-		writer.on("close", () => { if (!failed) resolve(); });
-	});
-
-	const stats = fs.statSync(filePath);
-	if (stats.size < 1024) {
-		fs.unlink(filePath, () => {});
-		throw new Error(`Downloaded file too small (${stats.size} bytes) — corrupt ba failed download`);
-	}
+  return String(text).replace(/[a-z]/gi, c =>
+    small[normal.indexOf(c.toLowerCase())]
+  );
 }
 
-function extractApiErrorMessage(err) {
-	const raw = err.response?.data;
-	if (raw && typeof raw === "object" && !Buffer.isBuffer(raw)) {
-		if (raw.error) return raw.error;
-		if (raw.message) return raw.message;
-	}
-	if (raw) {
-		try {
-			const text = Buffer.isBuffer(raw) ? raw.toString("utf-8") : String(raw);
-			const parsed = JSON.parse(text);
-			if (parsed?.error) return parsed.error;
-			if (parsed?.message) return parsed.message;
-		} catch (_) {}
-	}
-	return err.message;
-}
-
-function tempFilePath(ext) {
-	if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
-	return path.join(CACHE_DIR, `video_${Date.now()}_${Math.floor(Math.random() * 1e4)}.${ext}`);
-}
-
-async function sendWithRetry(message, msg, retries = 2) {
-	for (let i = 0; i <= retries; i++) {
-		try {
-			return await message.reply(msg);
-		} catch (err) {
-			const is408 = err?.error === 408 || String(err?.message || err).includes("408");
-			if (is408 && i < retries) {
-				await new Promise(r => setTimeout(r, 2000));
-				continue;
-			}
-			throw err;
-		}
-	}
+function box(lines) {
+  return [
+    "╭────────────‣",
+    ...lines.map(line => `├‣ ${line}`),
+    "├‣ ᴏᴡɴᴇʀ : ᴇ ɢᴏ",
+    "╰────────────◊"
+  ].join("\n");
 }
 
 module.exports = {
-	config: {
-		name: "video",
-		aliases: ["yt", "ytvideo"],
-		version: "2.2.0",
-		author: "EryXenX",
-		countDown: 5,
-		role: 0,
-		shortDescription: { en: "Search and download a YouTube video" },
-		longDescription: { en: "Search and download the top matching YouTube video automatically." },
-		category: "media",
-		guide: { en: "{pn} <video name>" }
-	},
+  config: {
+    name: "video",
+    aliases: ["ytvideo"],
+    version: "2.0",
+    author: "xalman",
+    countDown: 5,
+    role: 0,
+    shortDescription: {
+      en: "YouTube Video Downloader"
+    },
+    longDescription: {
+      en: "Download YouTube videos via link or name"
+    },
+    category: "MEDIA",
+    guide: {
+      en: "{pn} <youtube link>\n{pn} <video name>"
+    }
+  },
 
-	onStart: async function ({ message, args, event, api }) {
-		const query = args.join(" ");
-		if (!query) return message.reply("Please provide a video name.");
+  onStart: async function ({ api, event, args }) {
+    const { threadID, messageID } = event;
 
-		api.setMessageReaction("⏳", event.messageID);
+    if (!args[0]) {
+      return api.sendMessage(
+        box([
+          "sᴛᴀᴛᴜs : ᴠɪᴅᴇᴏ ɢᴜɪᴅᴇ 🎬",
+          "ᴜsᴀɢᴇ :",
+          "ᴠɪᴅᴇᴏ <ɴᴀᴍᴇ>",
+          "ᴠɪᴅᴇᴏ <ʟɪɴᴋ>"
+        ]),
+        threadID,
+        messageID
+      );
+    }
 
-		let file;
-		try {
-			const search = await yts(query);
-			const video = search.videos?.[0];
-			if (!video) {
-				api.setMessageReaction("❌", event.messageID);
-				return message.reply("No videos found for your query.");
-			}
+    const input = args.join(" ").trim();
 
-			const info = await fetchVideoInfo(video.url);
-			file = tempFilePath("mp4");
-			await streamDownloadToFile(info.downloadUrl, file);
+    const ytRegex =
+      /(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[^\s]+/i;
 
-			await sendWithRetry(message, {
-				body: info.title || video.title,
-				attachment: fs.createReadStream(file)
-			});
+    if (ytRegex.test(input)) {
+      api.setMessageReaction(
+        "⏳", messageID, () => {}, true
+      );
 
-			api.setMessageReaction("✅", event.messageID);
-		} catch (e) {
-			console.error("[VIDEO COMMAND ERROR]:", e?.response?.data || e.message || e);
-			api.setMessageReaction("❌", event.messageID);
-			message.reply("Download failed: " + extractApiErrorMessage(e));
-		} finally {
-			if (file) fs.unlink(file, () => {});
-		}
-	}
+      return downloadVideo(
+        api, threadID, messageID, input
+      );
+    }
+
+    api.setMessageReaction(
+      "🔍", messageID, () => {}, true
+    );
+
+    try {
+      const base = await getApiBaseUrl();
+
+      const res = await axios.get(
+        `${base}/api/ytsearch?q=${encodeURIComponent(input)}`,
+        {
+          timeout: 20000,
+          headers: {
+            "User-Agent": "Mozilla/5.0"
+          }
+        }
+      );
+
+      if (
+        !res.data.status ||
+        !res.data.results ||
+        !res.data.results.length
+      ) {
+        api.setMessageReaction(
+          "❌", messageID, () => {}, true
+        );
+
+        return api.sendMessage(
+          box([
+            "sᴛᴀᴛᴜs : ɴᴏ ᴠɪᴅᴇᴏ ❌",
+            `ǫᴜᴇʀʏ : ${style(input)}`
+          ]),
+          threadID,
+          messageID
+        );
+      }
+
+      const first = res.data.results[0];
+
+      return downloadVideo(
+        api,
+        threadID,
+        messageID,
+        first.url,
+        first.title
+      );
+
+    } catch (e) {
+      console.error(e);
+
+      api.setMessageReaction(
+        "❌", messageID, () => {}, true
+      );
+
+      return api.sendMessage(
+        box([
+          "sᴛᴀᴛᴜs : sᴇᴀʀᴄʜ ꜰᴀɪʟᴇᴅ ❌",
+          "ᴛʀʏ ᴀɢᴀɪɴ ʟᴀᴛᴇʀ"
+        ]),
+        threadID,
+        messageID
+      );
+    }
+  }
 };
+
+async function downloadVideo(
+  api, threadID, messageID, url, fallbackTitle = ""
+) {
+  let waitMsg = null;
+  let filePath = null;
+
+  const started = Date.now();
+
+  try {
+    waitMsg = await api.sendMessage(
+      box([
+        "sᴛᴀᴛᴜs : ᴅᴏᴡɴʟᴏᴀᴅɪɴɢ ⏳",
+        "ᴘʟᴇᴀsᴇ ᴡᴀɪᴛ..."
+      ]),
+      threadID
+    );
+
+    const cacheDir = path.join(__dirname, "cache");
+    await fs.ensureDir(cacheDir);
+
+    const base = await getApiBaseUrl();
+
+    const endpoint =
+      `${base}/api/ytdl?url=${encodeURIComponent(url)}`;
+
+    const apiRes = await axios.get(endpoint, {
+      timeout: 30000,
+      headers: {
+        "User-Agent": "Mozilla/5.0"
+      }
+    });
+
+    const data = apiRes.data;
+
+    if (
+      !(data.status || data.success) ||
+      !data.url
+    ) {
+      throw new Error("Download API failed");
+    }
+
+    const title =
+      data.title ||
+      fallbackTitle ||
+      "YouTube Video";
+
+    filePath = path.join(
+      cacheDir,
+      `ego_video_${Date.now()}.mp4`
+    );
+
+    const media = await axios({
+      method: "GET",
+      url: data.url,
+      responseType: "stream",
+      timeout: 60000,
+      headers: {
+        "User-Agent": "Mozilla/5.0",
+        "Accept": "*/*"
+      }
+    });
+
+    const writer = fs.createWriteStream(filePath);
+
+    media.data.pipe(writer);
+
+    writer.on("finish", async () => {
+      try {
+        if (waitMsg?.messageID) {
+          await api.unsendMessage(
+            waitMsg.messageID,
+            threadID
+          ).catch(() => {});
+        }
+
+        const time = (
+          (Date.now() - started) / 1000
+        ).toFixed(1);
+
+        api.setMessageReaction(
+          "✅", messageID, () => {}, true
+        );
+
+        await api.sendMessage(
+          {
+            body: box([
+              "sᴛᴀᴛᴜs : sᴜᴄᴄᴇssꜰᴜʟ ✅",
+              `ᴛɪᴛʟᴇ : ${style(title)}`,
+              `ᴛɪᴍᴇ : ${time}s`
+            ]),
+            attachment: fs.createReadStream(filePath)
+          },
+          threadID,
+          messageID
+        );
+
+        setTimeout(() => {
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+        }, 60000);
+
+      } catch (error) {
+        console.log(error.message);
+      }
+    });
+
+    writer.on("error", async error => {
+      console.log(error.message);
+
+      api.setMessageReaction(
+        "❌", messageID, () => {}, true
+      );
+
+      if (waitMsg?.messageID) {
+        await api.unsendMessage(
+          waitMsg.messageID,
+          threadID
+        ).catch(() => {});
+      }
+
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+
+      api.sendMessage(
+        box([
+          "sᴛᴀᴛᴜs : sᴀᴠᴇ ꜰᴀɪʟᴇᴅ ❌"
+        ]),
+        threadID,
+        messageID
+      );
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    api.setMessageReaction(
+      "❌", messageID, () => {}, true
+    );
+
+    if (waitMsg?.messageID) {
+      await api.unsendMessage(
+        waitMsg.messageID,
+        threadID
+      ).catch(() => {});
+    }
+
+    return api.sendMessage(
+      box([
+        "sᴛᴀᴛᴜs : ᴅᴏᴡɴʟᴏᴀᴅ ꜰᴀɪʟᴇᴅ ❌",
+        "ᴛʀʏ ᴀɢᴀɪɴ ʟᴀᴛᴇʀ"
+      ]),
+      threadID,
+      messageID
+    );
+  }
+}
